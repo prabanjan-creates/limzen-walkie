@@ -16,10 +16,33 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/permissionlesstech/bitchat-android.git bitchat-src
 
-      - name: Update Launcher Icon to Limzen Logo Only
+      - name: Rebrand Name, Package ID & Launcher Icon to Limzen Walkie
         run: |
           python3 - << 'EOF'
-          import glob, os
+          import glob, re, os
+
+          for path in glob.glob("bitchat-src/app/src/main/res/values*/strings.xml"):
+              with open(path, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              txt = re.sub(
+                  r'(<string\s+name="app_name"[^>]*>)[^<]+(</string>)',
+                  r'\1Limzen Walkie\2',
+                  txt
+              )
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(txt)
+
+          for gradle_file in ["bitchat-src/app/build.gradle.kts", "bitchat-src/app/build.gradle"]:
+              if os.path.exists(gradle_file):
+                  with open(gradle_file, "r", encoding="utf-8") as f:
+                      gtxt = f.read()
+                  gtxt = re.sub(
+                      r'applicationId\s*=?\s*"[^"]+"',
+                      'applicationId = "in.limzen.walkie"',
+                      gtxt
+                  )
+                  with open(gradle_file, "w", encoding="utf-8") as f:
+                      f.write(gtxt)
 
           res_dir = "bitchat-src/app/src/main/res"
           for old_icon in (
